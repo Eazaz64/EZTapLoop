@@ -36,7 +36,7 @@ class ScriptRunner(
     private val store: ScriptStore,
     private val grabber: ScreenGrabber,
     private val searchMarginPx: Int,
-    private val tapper: suspend (Float, Float) -> Boolean,
+    private val tapper: suspend (Float, Float, Long) -> Boolean,
     private val onStatus: (RunStatus) -> Unit,
 ) {
     @Volatile
@@ -107,7 +107,7 @@ class ScriptRunner(
 
                 val ok = when (click.mode) {
                     ClickMode.TAP_AFTER_TIME -> {
-                        postLine("Click $n · tapping")
+                        postLine(if (click.holdMs > 0) "Click $n · holding" else "Click $n · tapping")
                         tapScaled(click)
                     }
                     ClickMode.FIND_ICON -> findAndTap(click, n, templates.getValue(click.id))
@@ -129,7 +129,7 @@ class ScriptRunner(
         val sx = if (shot != null && click.screenW > 0) shot.width.toFloat() / click.screenW else 1f
         val sy = if (shot != null && click.screenH > 0) shot.height.toFloat() / click.screenH else 1f
         shot?.recycle()
-        return tapper(click.tapX * sx, click.tapY * sy)
+        return tapper(click.tapX * sx, click.tapY * sy, click.holdMs)
     }
 
     private suspend fun findAndTap(click: Click, n: Int, template: GrayImage): Boolean {
@@ -145,8 +145,8 @@ class ScriptRunner(
                 val hit = locate(shot, click, template)
                 shot.recycle()
                 if (hit != null) {
-                    postLine("Click $n · found, tapping")
-                    return tapper(hit.first, hit.second)
+                    postLine(if (click.holdMs > 0) "Click $n · found, holding" else "Click $n · found, tapping")
+                    return tapper(hit.first, hit.second, click.holdMs)
                 }
             }
 
@@ -160,7 +160,7 @@ class ScriptRunner(
                 val last = grabber.capture(maxWaitMs = 300) ?: return false
                 val hit = locate(last, click, template)
                 last.recycle()
-                return if (hit != null) tapper(hit.first, hit.second) else false
+                return if (hit != null) tapper(hit.first, hit.second, click.holdMs) else false
             }
         }
     }

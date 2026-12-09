@@ -651,7 +651,7 @@ class OverlayService : Service() {
         collapsePanel()
         val r = ScriptRunner(
             store, g, searchMarginPx(),
-            tapper = { x, y -> doTap(x, y) },
+            tapper = { x, y, hold -> doTap(x, y, hold) },
             onStatus = { st ->
                 main.post {
                     lastStatusLine = "${st.scriptName} · loop ${st.loop}/${st.loops}\n${st.line}"
@@ -694,8 +694,8 @@ class OverlayService : Service() {
         }
     }
 
-    /** Taps for the runner. Hides the bubble first if the tap would land on it. */
-    private suspend fun doTap(x: Float, y: Float): Boolean {
+    /** Taps (or holds) for the runner. Hides the bubble first if the touch would land on it. */
+    private suspend fun doTap(x: Float, y: Float, holdMs: Long): Boolean {
         val tapper = TapService.instance ?: return false
         val onBubble = withContext(Dispatchers.Main) {
             val b = bubble
@@ -708,7 +708,7 @@ class OverlayService : Service() {
             }
         }
         if (onBubble) delay(120)
-        val ok = withContext(Dispatchers.Main) { tapper.tap(x, y) }
+        val ok = withContext(Dispatchers.Main) { tapper.tap(x, y, holdMs) }
         if (onBubble) withContext(Dispatchers.Main) { setBubbleVisible(panel == null) }
         return ok
     }

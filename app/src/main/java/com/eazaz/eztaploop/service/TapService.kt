@@ -24,11 +24,16 @@ class TapService : AccessibilityService() {
         super.onDestroy()
     }
 
-    /** Taps at screen position (x, y). Returns true if Android carried out the tap. */
-    suspend fun tap(x: Float, y: Float): Boolean = suspendCancellableCoroutine { cont ->
+    /**
+     * Taps at screen position (x, y), or presses and holds for [holdMs].
+     * Returns true if Android carried out the touch (after the hold has finished).
+     */
+    suspend fun tap(x: Float, y: Float, holdMs: Long = 0): Boolean = suspendCancellableCoroutine { cont ->
         val path = Path().apply { moveTo(x, y) }
+        val duration = if (holdMs <= 0) 60L
+        else holdMs.coerceIn(100L, GestureDescription.getMaxGestureDuration() - 100)
         val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0, 60))
+            .addStroke(GestureDescription.StrokeDescription(path, 0, duration))
             .build()
         val ok = dispatchGesture(gesture, object : AccessibilityService.GestureResultCallback() {
             override fun onCompleted(gestureDescription: GestureDescription?) {

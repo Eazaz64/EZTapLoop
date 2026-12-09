@@ -11,6 +11,8 @@ data class Click(
     val mode: ClickMode = ClickMode.FIND_ICON,
     val waitMs: Long = 2_000,
     val giveUpMs: Long = 60_000,
+    /** 0 = normal tap; more = press and hold this long. */
+    val holdMs: Long = 0,
     val tapX: Int,
     val tapY: Int,
     val cropLeft: Int,

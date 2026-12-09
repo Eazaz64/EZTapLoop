@@ -92,6 +92,7 @@ class ScriptStore(context: Context) {
                         put("mode", c.mode.name)
                         put("waitMs", c.waitMs)
                         put("giveUpMs", c.giveUpMs)
+                        put("holdMs", c.holdMs)
                         put("tapX", c.tapX)
                         put("tapY", c.tapY)
                         put("cropLeft", c.cropLeft)
@@ -115,6 +116,7 @@ class ScriptStore(context: Context) {
                         .getOrDefault(ClickMode.FIND_ICON),
                     waitMs = c.optLong("waitMs", 2_000),
                     giveUpMs = c.optLong("giveUpMs", 60_000),
+                    holdMs = c.optLong("holdMs", 0),
                     tapX = c.getInt("tapX"),
                     tapY = c.getInt("tapY"),
                     cropLeft = c.getInt("cropLeft"),

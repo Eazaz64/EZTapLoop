@@ -430,6 +430,23 @@ private fun ClickCard(
                     onChange(click.copy(mode = ClickMode.TAP_AFTER_TIME))
                 }
             }
+            Text("Touch", fontSize = 12.sp, color = Muted)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                ModeButton("Tap", click.holdMs <= 0, Modifier.weight(1f)) {
+                    onChange(click.copy(holdMs = 0))
+                }
+                ModeButton("Hold", click.holdMs > 0, Modifier.weight(1f)) {
+                    if (click.holdMs <= 0) onChange(click.copy(holdMs = 1_000))
+                }
+            }
+            if (click.holdMs > 0) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Hold for", fontSize = 13.sp, color = TextMain, modifier = Modifier.weight(1f))
+                    HoldField(key = "${click.id}-hold", ms = click.holdMs, modifier = Modifier.weight(1f)) {
+                        onChange(click.copy(holdMs = it))
+                    }
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(if (click.mode == ClickMode.FIND_ICON) "Wait before looking" else "Wait, then tap", fontSize = 12.sp, color = Muted)
@@ -467,6 +484,31 @@ private fun ModeButton(label: String, selected: Boolean, modifier: Modifier, onC
         contentAlignment = Alignment.Center,
     ) {
         Text(label, fontSize = 13.sp, color = if (selected) Accent else TextMain, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+    }
+}
+
+/** Hold time in seconds, decimals allowed (0.5, 1.5 …). Stores milliseconds, 0.1–59 s. */
+@Composable
+private fun HoldField(key: String, ms: Long, modifier: Modifier, onChange: (Long) -> Unit) {
+    var text by remember(key) {
+        mutableStateOf(if (ms % 1000 == 0L) (ms / 1000).toString() else (ms / 1000.0).toString())
+    }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { v ->
+                val clean = v.filter { it.isDigit() || it == '.' }.take(5)
+                text = clean
+                val sec = clean.toDoubleOrNull() ?: return@OutlinedTextField
+                if (sec > 0) onChange((sec * 1000).toLong().coerceIn(100L, 59_000L))
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f),
+            colors = fieldColors(),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text("s", color = Accent, fontWeight = FontWeight.SemiBold)
     }
 }
 
